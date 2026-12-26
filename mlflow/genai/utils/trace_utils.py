@@ -151,7 +151,7 @@ def resolve_inputs_from_trace(
         The provided inputs if not None, otherwise extracted inputs from trace,
         or None if extraction fails.
     """
-    if inputs is None and trace is not None and extract_if_none:
+    if inputs is None and isinstance(trace, Trace) and extract_if_none:
         try:
             return extract_inputs_from_trace(trace)
         except Exception as e:
@@ -175,7 +175,7 @@ def resolve_outputs_from_trace(
         The provided outputs if not None, otherwise extracted outputs from trace,
         or None if extraction fails.
     """
-    if outputs is None and trace is not None and extract_if_none:
+    if outputs is None and isinstance(trace, Trace) and extract_if_none:
         try:
             return extract_outputs_from_trace(trace)
         except Exception as e:
@@ -191,7 +191,7 @@ def is_empty_response_trace(trace: Trace) -> bool:
     outputs. A root span that never recorded outputs does not count, because its response may be
     stored elsewhere, such as in the attributes of an OpenTelemetry span.
     """
-    if len(trace.data.spans) != 1:
+    if not isinstance(trace, Trace) or len(trace.data.spans) != 1:
         return False
     attributes = trace.data.spans[0].attributes
     return SpanAttributeKey.OUTPUTS in attributes and attributes[SpanAttributeKey.OUTPUTS] is None
@@ -510,7 +510,7 @@ def resolve_expectations_from_trace(
         The provided expectations if not None, otherwise extracted expectations from trace,
         or None if extraction fails.
     """
-    if expectations is None and trace is not None and extract_if_none:
+    if expectations is None and isinstance(trace, Trace) and extract_if_none:
         try:
             return extract_expectations_from_trace(trace, source_type=source_type)
         except Exception as e:
